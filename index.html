@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contando os Dias</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Lora:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #ede8e0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      font-family: 'Lora', serif;
+    }
+
+    .wrapper {
+      text-align: center;
+      padding: 50px 40px;
+    }
+
+    .titulo {
+      font-family: 'Playfair Display', serif;
+      font-size: 42px;
+      font-weight: 700;
+      color: #5c3d2e;
+      letter-spacing: 2px;
+      margin-bottom: 45px;
+      text-transform: uppercase;
+    }
+
+    .blocos {
+      display: flex;
+      gap: 18px;
+      justify-content: center;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+
+    .item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .bloco {
+      background: linear-gradient(180deg, #f5f2ee 0%, #e8e2d9 100%);
+      border-radius: 12px;
+      width: 110px;
+      height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow:
+        0 4px 6px rgba(0,0,0,0.08),
+        0 1px 3px rgba(0,0,0,0.06),
+        inset 0 1px 0 rgba(255,255,255,0.8);
+      position: relative;
+    }
+
+    .bloco::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 1px;
+      background: rgba(150, 120, 90, 0.2);
+    }
+
+    .numero {
+      font-family: 'Lora', serif;
+      font-size: 58px;
+      font-weight: 400;
+      color: #7a5c44;
+      line-height: 1;
+      letter-spacing: 4px;
+    }
+
+    .label {
+      font-family: 'Lora', serif;
+      font-size: 17px;
+      font-weight: 400;
+      color: #7a5c44;
+      letter-spacing: 1px;
+    }
+
+    .mensagem-final {
+      display: none;
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      color: #5c3d2e;
+      margin-top: 20px;
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+
+    @media (max-width: 600px) {
+      .titulo { font-size: 28px; }
+      .bloco { width: 80px; height: 80px; }
+      .numero { font-size: 40px; }
+      .label { font-size: 13px; }
+      .blocos { gap: 10px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="wrapper">
+
+    <div class="titulo">Contando os Dias...</div>
+
+    <div class="blocos" id="blocos">
+
+      <div class="item">
+        <div class="bloco">
+          <span class="numero" id="meses">00</span>
+        </div>
+        <div class="label">Meses</div>
+      </div>
+
+      <div class="item">
+        <div class="bloco">
+          <span class="numero" id="semanas">00</span>
+        </div>
+        <div class="label">Semanas</div>
+      </div>
+
+      <div class="item">
+        <div class="bloco">
+          <span class="numero" id="dias">00</span>
+        </div>
+        <div class="label">Dias</div>
+      </div>
+
+      <div class="item">
+        <div class="bloco">
+          <span class="numero" id="horas">00</span>
+        </div>
+        <div class="label">Horas</div>
+      </div>
+
+      <div class="item">
+        <div class="bloco">
+          <span class="numero" id="minutos">00</span>
+        </div>
+        <div class="label">Minutos</div>
+      </div>
+
+    </div>
+
+    <div class="mensagem-final" id="mensagem">
+      🎉 O grande dia chegou!
+    </div>
+
+  </div>
+
+  <script>
+    // ✅ DATA DO EVENTO: 25 de outubro de 2026
+    const dataEvento = '2026-10-25 00:00:00';
+
+    function atualizarCountdown() {
+      const agora = new Date();
+      const evento = new Date(dataEvento);
+      const diferenca = evento - agora;
+
+      if (diferenca <= 0) {
+        document.getElementById('blocos').style.display = 'none';
+        document.getElementById('mensagem').style.display = 'block';
+        return;
+      }
+
+      // Meses
+      let meses = (evento.getFullYear() - agora.getFullYear()) * 12;
+      meses += evento.getMonth() - agora.getMonth();
+      if (evento.getDate() < agora.getDate()) meses--;
+      if (meses < 0) meses = 0;
+
+      // Total de dias restantes
+      const totalDias = Math.floor(diferenca / (1000 * 60 * 60 * 24));
+
+      // Semanas e dias
+      const semanas = Math.floor((totalDias % 30) / 7);
+      const dias    = totalDias % 7;
+
+      // Horas e minutos
+      const horas   = Math.floor((diferenca % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+      const minutos = Math.floor((diferenca % (1000 * 60 * 60)) / (1000 * 60));
+
+      document.getElementById('meses').textContent   = String(meses).padStart(2, '0');
+      document.getElementById('semanas').textContent = String(semanas).padStart(2, '0');
+      document.getElementById('dias').textContent    = String(dias).padStart(2, '0');
+      document.getElementById('horas').textContent   = String(horas).padStart(2, '0');
+      document.getElementById('minutos').textContent = String(minutos).padStart(2, '0');
+    }
+
+    atualizarCountdown();
+    setInterval(atualizarCountdown, 1000);
+  </script>
+
+</body>
+</html>
